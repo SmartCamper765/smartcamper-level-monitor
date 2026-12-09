@@ -10,12 +10,17 @@ from .protocol import LIVE_UUID, parse_live
 _LOGGER = logging.getLogger(__name__)
 
 class LevelCoordinator:
+    SESSION_SECONDS = 600
+    POLL_SECONDS = 1
+    RETRY_SECONDS = 5
+
     def __init__(self, hass, address):
         self.hass = hass
         self.address = address
         self.signal = f"smartcamper_level_{address}"
         self.reading = None
         self.task = None
+        self.stopping = False
 
     @property
     def active(self):
@@ -25,21 +30,25 @@ class LevelCoordinator:
         async_dispatcher_send(self.hass, self.signal)
 
     def start(self):
-        if not self.active:
+        if not self.active and not self.stopping:
             self.task = self.hass.async_create_background_task(self.run(), self.signal)
             self.publish()
 
     async def stop(self):
-        if self.task:
-            self.task.cancel()
-            await asyncio.gather(self.task, return_exceptions=True)
-            self.task = None
-        self.reading = None
-        self.publish()
+        self.stopping = True
+        try:
+            if self.task:
+                self.task.cancel()
+                await asyncio.gather(self.task, return_exceptions=True)
+                self.task = None
+            self.reading = None
+            self.publish()
+        finally:
+            self.stopping = False
 
     async def run(self):
         try:
-            async with asyncio.timeout(600):
+            async with asyncio.timeout(self.SESSION_SECONDS):
                 while True:
                     try:
                         device = bluetooth.async_ble_device_from_address(self.hass, self.address, connectable=True)
@@ -52,7 +61,7 @@ class LevelCoordinator:
                                 async with asyncio.timeout(4):
                                     self.reading = parse_live(bytes(await client.read_gatt_char(LIVE_UUID)))
                                 self.publish()
-                                await asyncio.sleep(1)
+                                await asyncio.sleep(self.POLL_SECONDS)
                         finally:
                             self.reading = None
                             self.publish()
@@ -62,7 +71,7 @@ class LevelCoordinator:
                         _LOGGER.debug("Level read failed: %s", type(err).__name__)
                     self.reading = None
                     self.publish()
-                    await asyncio.sleep(5)
+                    await asyncio.sleep(self.RETRY_SECONDS)
         except TimeoutError:
             pass
         finally:
