@@ -16,6 +16,12 @@ jobs:
         run: |
           docker run --rm -v "$RUNNER_TEMP/ha:/config" --entrypoint python ghcr.io/home-assistant/home-assistant:stable -m homeassistant --script check_config --config /config
           docker run --rm -v "$RUNNER_TEMP/ha:/config" --entrypoint python ghcr.io/home-assistant/home-assistant:stable -c 'import sys; sys.path.insert(0,"/config"); from custom_components.smartcamper_level_monitor import config_flow, coordinator, sensor, switch, button; print("Integration imports successful")'
+      - name: Verify disk persistence across separate processes
+        run: |
+          mkdir -p "$RUNNER_TEMP/restart-ha"
+          for phase in write read; do
+            docker run --rm -v "$RUNNER_TEMP/restart-ha:/config" -v "$PWD/tests/restart_storage.py:/probe.py:ro" --entrypoint python ghcr.io/home-assistant/home-assistant:stable /probe.py "$phase"
+          done
   lifecycle:
     runs-on: ubuntu-latest
     steps:
