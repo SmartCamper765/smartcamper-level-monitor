@@ -3,7 +3,12 @@
     "step": {
       "confirm": {
         "title": "SmartCamper Level Monitor",
-        "description": "Die erkannte RVS01-Wasserwaage hinzufügen?"
+        "description": "Die erkannte RVS01-Wasserwaage hinzufügen?",
+        "data": {
+          "wheelbase_cm": "Radstand (cm)",
+          "front_track_cm": "Spurweite vorne (cm)",
+          "rear_track_cm": "Spurweite hinten (cm)"
+        }
       }
     },
     "abort": {
