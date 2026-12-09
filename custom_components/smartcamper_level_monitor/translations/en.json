@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "confirm": {
+        "title": "SmartCamper Level Monitor",
+        "description": "Add the discovered RVS01 leveling sensor?"
+      }
+    },
+    "abort": {
+      "already_configured": "Device already configured."
+    }
+  }
+}
