@@ -1,7 +1,7 @@
 {
   "domain": "smartcamper_level_monitor",
   "name": "SmartCamper Level Monitor",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "documentation": "https://github.com/SmartCamper765/smartcamper-level-monitor",
   "issue_tracker": "https://github.com/SmartCamper765/smartcamper-level-monitor/issues",
   "codeowners": [
