@@ -1,4 +1,4 @@
-name: Publish stable release candidate
+name: Publish v1.0.0 stable
 on:
   workflow_dispatch:
 permissions:
@@ -9,14 +9,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify candidate and publish prerelease
+      - name: Verify, publish and clean up
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(jq -r .version custom_components/smartcamper_level_monitor/manifest.json)" = "1.0.0-rc.1"
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(jq -r .version custom_components/smartcamper_level_monitor/manifest.json)" = "1.0.0"
           for workflow in tests.yml home-assistant.yml hacs.yml browser.yml; do
             result=$(gh run list --workflow "$workflow" --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
             test "$result" = success || { echo "$workflow has not passed"; exit 1; }
           done
-          gh release create v1.0.0-rc.1 --target "$GITHUB_SHA" --prerelease --title "v1.0.0-rc.1 – Release candidate" --notes "Developer preview. Automated checks passed; Alpha 2 live measurements and dashboard verified on Berger RVS01; release candidate requires final field verification. Physical orientation and leveling safety are not validated. See docs/hardware-test-de.md."
+          gh release create v1.0.0 --target "$GITHUB_SHA" --latest --title "v1.0.0 – SmartCamper Level Monitor" --notes "First stable release. Berger RVS01 live BLE measurements, wheel lift estimates, calibration, timed measurement sessions, native brand icons and dashboard. Field-tested on RVS01. Physical orientation, unexpected BLE reconnection and full HAOS restart remain to be independently verified. Wheel lift estimates are informational, not safety clearance. Use only when stationary."
+          test "$(gh release view v1.0.0 --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" = false
+          for tag in v0.1.0-alpha.2 v0.1.0-alpha.3 v1.0.0-rc.1; do
+            if gh release view "$tag" --json isPrerelease --jq '.isPrerelease' | grep -qx true; then
+              gh release delete "$tag" --cleanup-tag --yes
+            fi
+          done
