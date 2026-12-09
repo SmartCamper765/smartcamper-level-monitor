@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "confirm": {
+        "title": "SmartCamper Level Monitor",
+        "description": "Die erkannte RVS01-Wasserwaage hinzufügen?"
+      }
+    },
+    "abort": {
+      "already_configured": "Gerät bereits eingerichtet."
+    }
+  }
+}
