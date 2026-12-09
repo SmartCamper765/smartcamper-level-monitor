@@ -47,3 +47,17 @@ test("explicit device selection controls selected device",()=>{
   card.shadowRoot.querySelector("button").click();
   assert.equal(calls[0][2].entity_id,"switch.renamed_b_session");
 });
+
+test("visual editor selects device and clears obsolete entity overrides",()=>{
+  const {dom}=setup();
+  const editor=dom.window.document.createElement("smartcamper-level-card-editor");
+  editor.setConfig({type:"custom:smartcamper-level-card",pitch:"sensor.old"});
+  editor.hass={entities:{a:{platform:"smartcamper_level_monitor",device_id:"a"}},devices:{a:{name:"Wohnmobil"}}};
+  let result;
+  editor.addEventListener("config-changed",e=>result=e.detail.config);
+  const select=editor.shadowRoot.querySelector("select");
+  select.value="a";
+  select.dispatchEvent(new dom.window.Event("change"));
+  assert.equal(result.device_id,"a");
+  assert.equal(result.pitch,undefined);
+});
