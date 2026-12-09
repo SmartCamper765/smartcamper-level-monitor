@@ -16,3 +16,34 @@ test("live measurement",()=>{const {card}=setup();assert.match(card.shadowRoot.t
 test("missing measurement hides bubble and disables zero",()=>{const {card}=setup(true,false);assert.match(card.shadowRoot.textContent,/Keine Verbindung/);assert.equal(card.shadowRoot.querySelectorAll("circle").length,2);assert.equal(card.shadowRoot.querySelector("#zero").disabled,true);});
 test("session control",()=>{const {card,calls}=setup(false);card.shadowRoot.querySelector("button").click();assert.deepEqual(JSON.parse(JSON.stringify(calls)),[["switch","turn_on",{entity_id:"switch.session"}]]);});
 test("calibration requires confirmation",()=>{const {dom,card,calls}=setup();dom.window.confirm=()=>false;card.shadowRoot.querySelector("#zero").click();assert.equal(calls.length,0);dom.window.confirm=()=>true;card.shadowRoot.querySelector("#zero").click();assert.equal(calls[0][1],"press");});
+
+function autoSetup(config={}, multiple=false) {
+  const {dom,card,calls}=setup();
+  const entities={}, states={};
+  for (const device of multiple?["a","b"]:["a"]) {
+    for (const [key,domain,value] of [["pitch","sensor","1.2"],["roll","sensor","0.5"],["session","switch","off"],["battery","sensor","90"],["zero","button","unknown"]]) {
+      const id=domain+".renamed_"+device+"_"+key;
+      entities[id]={entity_id:id,platform:"smartcamper_level_monitor",device_id:device,unique_id:device+"_"+key,translation_key:key};
+      states[id]={state:value};
+    }
+  }
+  card.setConfig(config);
+  card.hass={entities,states,callService:(...args)=>calls.push(args)};
+  return {card,calls};
+}
+test("automatic selection works with renamed entities",()=>{
+  const {card,calls}=autoSetup();
+  card.shadowRoot.querySelector("button").click();
+  assert.equal(calls[0][2].entity_id,"switch.renamed_a_session");
+});
+test("multiple devices require explicit selection",()=>{
+  const {card,calls}=autoSetup({},true);
+  assert.match(card.shadowRoot.textContent,/Bitte Gerät auswählen/);
+  assert.equal(card.shadowRoot.querySelector("button"),null);
+  assert.equal(calls.length,0);
+});
+test("explicit device selection controls selected device",()=>{
+  const {card,calls}=autoSetup({device_id:"b"},true);
+  card.shadowRoot.querySelector("button").click();
+  assert.equal(calls[0][2].entity_id,"switch.renamed_b_session");
+});
