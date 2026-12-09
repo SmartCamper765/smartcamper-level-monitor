@@ -1,6 +1,6 @@
 # Beta release gates
 
-Evidence: commit `f5974b4cbe855e51bab8805eb35e611a11814a55`, all four workflows passed.
+Evidence: commit `00072bfa645bb9a8284ee3f66fc0dbac298b2f53`, all four workflows passed.
 
 - [x] Python codec, geometry and compilation checks.
 - [x] Home Assistant entry load/unload and simulated Bluetooth configuration flow.
@@ -8,7 +8,8 @@ Evidence: commit `f5974b4cbe855e51bab8805eb35e611a11814a55`, all four workflows 
 - [x] Options and calibration across integration reload.
 - [x] Chromium rendering and unavailable-state checks with simulated entities.
 - [x] HACS validation.
-- [ ] Verify full restart and persisted calibration from disk.
+- [x] Verify calibration options serialized by Home Assistant storage on shutdown (mock storage).
+- [ ] Verify full process restart and restoration from disk.
 - [ ] Verify physical RVS01 pitch and roll direction, battery and proxy connection.
 - [ ] Verify measured axle geometry; keep lift entities disabled until validated.
 - [ ] Verify dashboard resource in actual Lovelace and installation via HACS.
