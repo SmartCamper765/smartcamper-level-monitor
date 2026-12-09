@@ -60,6 +60,7 @@ class SmartCamperLevelCard extends HTMLElement {
         hass.callService("button","press",{entity_id:c.zero});
     };
   }
+  static getConfigElement(){return document.createElement("smartcamper-level-card-editor");}
   static getStubConfig(){return {type:"custom:smartcamper-level-card"};}
   getCardSize(){return 6;}
 }
@@ -67,3 +68,34 @@ if (!customElements.get("smartcamper-level-card")) customElements.define("smartc
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === "smartcamper-level-card")) window.customCards.push({type:"smartcamper-level-card",name:"SmartCamper Level Monitor",description:"Bluetooth-Wasserwaage für Wohnmobile"});
+
+class SmartCamperLevelCardEditor extends HTMLElement {
+  setConfig(config) { this._config = {...config}; this.render(); }
+  set hass(hass) { this._hass = hass; this.render(); }
+  render() {
+    if (!this._config || !this._hass) return;
+    if (!this.shadowRoot) this.attachShadow({mode:"open"});
+    const devices = [...new Set(Object.values(this._hass.entities || {}).filter(e=>e.platform==="smartcamper_level_monitor" && e.device_id).map(e=>e.device_id))];
+    const label = document.createElement("label");
+    label.textContent = "SmartCamper-Gerät";
+    const select = document.createElement("select");
+    select.style.cssText="display:block;width:100%;padding:12px;margin:8px 0;background:var(--card-background-color);color:var(--primary-text-color)";
+    select.add(new Option("Automatisch erkennen",""));
+    for (const id of devices) {
+      const device = this._hass.devices?.[id];
+      select.add(new Option(device?.name_by_user || device?.name || id,id));
+    }
+    select.value=this._config.device_id || "";
+    select.onchange=()=>{
+      const config={...this._config};
+      for (const key of ["pitch","roll","battery","session","zero","fl","fr","rl","rr"]) delete config[key];
+      if(select.value) config.device_id=select.value; else delete config.device_id;
+      this._config=config;
+      this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+    };
+    const hint=document.createElement("p");
+    hint.textContent="Die zugehörigen Entitäten werden automatisch erkannt.";
+    this.shadowRoot.replaceChildren(label,select,hint);
+  }
+}
+if (!customElements.get("smartcamper-level-card-editor")) customElements.define("smartcamper-level-card-editor",SmartCamperLevelCardEditor);
