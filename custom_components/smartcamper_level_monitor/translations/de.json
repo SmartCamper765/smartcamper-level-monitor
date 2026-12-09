@@ -14,5 +14,20 @@
     "abort": {
       "already_configured": "Gerät bereits eingerichtet."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fahrzeug und Kalibrierung",
+        "description": "Bei waagerechtem Fahrzeug die gemessenen Rohwinkel als Offset eintragen.",
+        "data": {
+          "wheelbase_cm": "Radstand (cm)",
+          "front_track_cm": "Spurweite vorne (cm)",
+          "rear_track_cm": "Spurweite hinten (cm)",
+          "pitch_offset": "Längsneigung Offset (°)",
+          "roll_offset": "Querneigung Offset (°)"
+        }
+      }
+    }
   }
 }
