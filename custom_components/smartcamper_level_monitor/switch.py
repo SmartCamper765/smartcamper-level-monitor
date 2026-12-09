@@ -24,6 +24,14 @@ class LevelSwitch(SwitchEntity):
     def is_on(self):
         return self.coordinator.active
 
+    @property
+    def extra_state_attributes(self):
+        return {
+            "connection_status": "live" if self.coordinator.reading is not None else "waiting" if self.coordinator.active else "idle",
+            "last_measurement": self.coordinator.last_measurement.isoformat() if self.coordinator.last_measurement else None,
+            "session_end": self.coordinator.session_end.isoformat() if self.coordinator.active and self.coordinator.session_end else None,
+        }
+
     async def async_turn_on(self, **kwargs):
         self.coordinator.start()
 
