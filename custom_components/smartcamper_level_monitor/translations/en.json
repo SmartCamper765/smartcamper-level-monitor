@@ -14,5 +14,20 @@
     "abort": {
       "already_configured": "Device already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vehicle and calibration",
+        "description": "With the vehicle level, enter the measured raw angles as offsets.",
+        "data": {
+          "wheelbase_cm": "Wheelbase (cm)",
+          "front_track_cm": "Front track (cm)",
+          "rear_track_cm": "Rear track (cm)",
+          "pitch_offset": "Pitch offset (°)",
+          "roll_offset": "Roll offset (°)"
+        }
+      }
+    }
   }
 }
