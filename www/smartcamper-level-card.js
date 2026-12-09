@@ -37,8 +37,13 @@ class SmartCamperLevelCard extends HTMLElement {
       ${[["fl",48,75,"VL"],["fr",272,75,"VR"],["rl",48,235,"HL"],["rr",272,235,"HR"]].map(([key,a,b,label])=>`<text x="${a}" y="${b-15}" text-anchor="middle" fill="#ccc" font-size="12">${label}</text><text x="${a}" y="${b+7}" text-anchor="middle" fill="#e5b35d" font-size="18">${lift(key)} cm</text>`).join("")}
       </svg><div class="values"><div>Längs<br><strong>${valid?fmt(pitch,2)+"°":"—"}</strong></div><div>Quer<br><strong>${valid?fmt(roll,2)+"°":"—"}</strong></div><div>Batterie<br><strong>${valid?fmt(battery,0)+" %":"—"}</strong></div></div>
       <button ${["on","off"].includes(state(c.session))?"":"disabled"}>${active?"Messung beenden":"Messung starten"}</button>
-      <small>Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
+       ${c.zero ? `<button id="zero" ${valid && state(c.zero) !== "unavailable" && state(c.zero) != null ? "" : "disabled"}>Nullstellung kalibrieren</button>` : ""}<small>Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
     this.shadowRoot.querySelector("button").onclick = () => hass.callService("switch",active?"turn_off":"turn_on",{entity_id:c.session});
+    const zero = this.shadowRoot.querySelector("#zero");
+    if (zero) zero.onclick = () => {
+      if (window.confirm("Steht das Wohnmobil tatsächlich waagerecht? Aktuelle Neigung als Nullpunkt speichern?"))
+        hass.callService("button","press",{entity_id:c.zero});
+    };
   }
   getCardSize(){return 6;}
 }
