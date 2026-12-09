@@ -2,6 +2,7 @@
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.components import bluetooth
 import time
+from datetime import datetime, timezone, timedelta
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.device_registry import DeviceInfo
 
@@ -33,6 +34,7 @@ class LevelSwitch(SwitchEntity):
         return {
             "advertisement_rssi": info.rssi if info is not None and age <= 60 else None,
             "last_advertisement_rssi": info.rssi if info is not None else None,
+            "advertisement_last_seen": (datetime.now(timezone.utc) - timedelta(seconds=age)).isoformat() if age is not None else None,
             "advertisement_age_seconds": round(age) if age is not None else None,
             "connection_status": "live" if self.coordinator.reading is not None else "waiting" if self.coordinator.active else "idle",
             "last_measurement": self.coordinator.last_measurement.isoformat() if self.coordinator.last_measurement else None,
