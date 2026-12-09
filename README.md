@@ -1,5 +1,7 @@
 # SmartCamper Level Monitor
 
+![SmartCamper Level Monitor logo](assets/logo.svg)
+
 Bluetooth motorhome leveling integration for Home Assistant.
 
 **Development preview — hardware validation pending. No production installation recommended.**
@@ -18,6 +20,7 @@ Target: Berger SmartLevel RVS01 (firmware 1.00). Bluetooth advertisement discove
 ## Documentation
 
 - [Installation preview (Deutsch)](docs/installation-de.md)
+- [Installation preview (English)](docs/installation-en.md)
 - [Dashboard configuration](docs/dashboard.md)
 - [Hardware acceptance (Deutsch)](docs/hardware-test-de.md)
 - [Protocol](docs/protocol.md)
