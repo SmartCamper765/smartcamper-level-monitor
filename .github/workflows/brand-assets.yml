@@ -1,12 +1,8 @@
 name: Build brand assets
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - assets/logo.svg
-      - .github/workflows/brand-assets.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -15,10 +11,18 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
-          mkdir -p brands/smartcamper_level_monitor
-          rsvg-convert -w 256 -h 256 assets/logo.svg > brands/smartcamper_level_monitor/icon.png
-          rsvg-convert -w 512 -h 512 assets/logo.svg > brands/smartcamper_level_monitor/icon@2x.png
+          dir=custom_components/smartcamper_level_monitor/brand
+          mkdir -p "$dir"
+          rsvg-convert -w 256 -h 256 assets/logo.svg > "$dir/icon.png"
+          rsvg-convert -w 512 -h 512 assets/logo.svg > "$dir/icon@2x.png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dir"
+          if ! git diff --cached --quiet; then
+            git commit -m "Bundle native integration brand icons"
+            git push
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: smartcamper-level-monitor-brand
-          path: brands/
+          path: custom_components/smartcamper_level_monitor/brand/
