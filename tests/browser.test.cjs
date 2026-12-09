@@ -15,15 +15,15 @@ test("dashboard in Chromium at tablet and phone widths",async()=>{
    document.body.append(card);
   });
   const card=page.locator("smartcamper-level-card");
-  assert.match(await card.innerText(),/Live-Messung/);
-  assert.match(await card.innerText(),/1.20°/);
+  assert.match(await card.evaluate(el=>el.shadowRoot.textContent),/Live-Messung/);
+  assert.match(await card.evaluate(el=>el.shadowRoot.textContent),/1.20°/);
   page.once("dialog",d=>d.accept());
   await card.locator("#zero").click();
   assert.equal(await page.evaluate(()=>window.calls[0][1]),"press");
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.evaluate(()=>{const c=document.querySelector("smartcamper-level-card");c.hass={states:{"sensor.pitch":{state:"unavailable"},"sensor.roll":{state:"0.5"},"switch.session":{state:"on"}},callService:()=>{}}});
-  assert.match(await card.innerText(),/Keine Verbindung/);
+  assert.match(await card.evaluate(el=>el.shadowRoot.textContent),/Keine Verbindung/);
   assert.equal(await card.locator("#zero").isDisabled(),true);
  } finally {await browser.close();}
 });
