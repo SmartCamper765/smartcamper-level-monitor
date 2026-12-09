@@ -9,7 +9,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class ZeroButton(ButtonEntity):
     _attr_has_entity_name = True
-    _attr_name = "Calibrate zero"
+    _attr_translation_key = "zero"
+    _attr_icon = "mdi:target"
     _attr_should_poll = False
 
     def __init__(self, entry):
