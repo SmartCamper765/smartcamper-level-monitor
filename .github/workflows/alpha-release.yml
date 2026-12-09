@@ -1,0 +1,21 @@
+name: Publish hardware preview alpha
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify candidate and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(jq -r .version custom_components/smartcamper_level_monitor/manifest.json)" = "0.1.0-alpha.1"
+          for workflow in tests.yml home-assistant.yml hacs.yml browser.yml; do
+            result=$(gh run list --workflow "$workflow" --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
+            test "$result" = success || { echo "$workflow has not passed"; exit 1; }
+          done
+          gh release create v0.1.0-alpha.1 --target "$GITHUB_SHA" --prerelease --title "v0.1.0-alpha.1 – Hardware preview" --notes "Developer preview. Automated checks passed; Berger RVS01 hardware compatibility is not verified. Use an isolated test instance. No production approval. See docs/hardware-test-de.md."
