@@ -16,7 +16,7 @@ test("dashboard in Chromium at tablet and phone widths",async()=>{
   });
   const card=page.locator("smartcamper-level-card");
   assert.match(await card.evaluate(el=>el.shadowRoot.textContent),/Live-Messung/);
-  assert.match(await card.evaluate(el=>el.shadowRoot.textContent),/1.20°/);
+  assert.match(await card.evaluate(el=>el.shadowRoot.textContent),/1,20°/);
   page.once("dialog",d=>d.accept());
   await card.locator("#zero").click();
   assert.equal(await page.evaluate(()=>window.calls[0][1]),"press");
