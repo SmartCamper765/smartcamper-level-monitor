@@ -5,17 +5,18 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from .leveling import wheel_lifts
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([LevelSensor(entry.runtime_data, key, name, unit) for key, name, unit in (
-        ("pitch", "Pitch", "°"), ("roll", "Roll", "°"), ("battery", "Battery", "%"))] + [WheelSensor(entry.runtime_data, wheel, entry.data) for wheel in ("FL", "FR", "RL", "RR")])
+    async_add_entities([LevelSensor(entry.runtime_data, key, name, unit, entry) for key, name, unit in (
+        ("pitch", "Pitch", "°"), ("roll", "Roll", "°"), ("battery", "Battery", "%"))] + [WheelSensor(entry.runtime_data, wheel, entry) for wheel in ("FL", "FR", "RL", "RR")])
 
 class LevelSensor(SensorEntity):
     _attr_has_entity_name = True
     _attr_should_poll = False
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, coordinator, key, name, unit):
+    def __init__(self, coordinator, key, name, unit, entry):
         self.coordinator = coordinator
         self.key = key
+        self.entry = entry
         self._attr_name = name
         self._attr_unique_id = f"{coordinator.address}_{key}"
         self._attr_native_unit_of_measurement = unit
@@ -33,25 +34,32 @@ class LevelSensor(SensorEntity):
     @property
     def native_value(self):
         reading = self.coordinator.reading
-        return getattr(reading, self.key) if reading else None
+        if reading is None:
+            return None
+        value = getattr(reading, self.key)
+        if self.key in ("pitch", "roll"):
+            value -= self.entry.options.get(f"{self.key}_offset", 0.0)
+        return value
 
 
 class WheelSensor(LevelSensor):
     _attr_entity_registry_enabled_default = False
 
-    def __init__(self, coordinator, wheel, geometry):
-        super().__init__(coordinator, wheel, f"Estimated lift {wheel}", "cm")
-        self.geometry = geometry
+    def __init__(self, coordinator, wheel, entry):
+        super().__init__(coordinator, wheel, f"Estimated lift {wheel}", "cm", entry)
+
 
     @property
     def native_value(self):
         reading = self.coordinator.reading
         if reading is None:
             return None
+        geometry = {**self.entry.data, **self.entry.options}
         try:
-            return round(wheel_lifts(reading.pitch, reading.roll,
-                self.geometry["wheelbase_cm"], self.geometry["front_track_cm"],
-                self.geometry["rear_track_cm"])[self.key], 1)
+            return round(wheel_lifts(reading.pitch - geometry.get("pitch_offset", 0.0),
+                reading.roll - geometry.get("roll_offset", 0.0),
+                geometry["wheelbase_cm"], geometry["front_track_cm"],
+                geometry["rear_track_cm"])[self.key], 1)
         except (ValueError, KeyError):
             return None
 
