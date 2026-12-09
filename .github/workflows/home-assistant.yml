@@ -1,0 +1,18 @@
+name: Home Assistant runtime
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated configuration
+        run: |
+          mkdir -p "$RUNNER_TEMP/ha/custom_components"
+          cp -r custom_components/smartcamper_level_monitor "$RUNNER_TEMP/ha/custom_components/"
+          printf 'default_config:\n' > "$RUNNER_TEMP/ha/configuration.yaml"
+      - name: Check configuration and import integration
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/ha:/config" --entrypoint python ghcr.io/home-assistant/home-assistant:stable -m homeassistant --script check_config --config /config
+          docker run --rm -v "$RUNNER_TEMP/ha:/config" --entrypoint python ghcr.io/home-assistant/home-assistant:stable -c 'import sys; sys.path.insert(0,"/config"); from custom_components.smartcamper_level_monitor import config_flow, coordinator, sensor, switch, button; print("Integration imports successful")'
