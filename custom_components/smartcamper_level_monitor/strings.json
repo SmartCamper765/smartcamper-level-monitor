@@ -9,10 +9,17 @@
           "front_track_cm": "Front track (cm)",
           "rear_track_cm": "Rear track (cm)"
         }
+      },
+      "user": {
+        "title": "Select Bluetooth sensor",
+        "data": {
+          "address": "Sensor"
+        }
       }
     },
     "abort": {
-      "already_configured": "Device already configured."
+      "already_configured": "Device already configured.",
+      "no_devices_found": "No available RVLevel sensor found. Turn on the sensor and close the vendor app."
     }
   },
   "options": {
