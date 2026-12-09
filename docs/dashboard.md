@@ -1,0 +1,18 @@
+ # Dashboard development preview
+
+The card is not automatically installed by HACS. For a future test installation, copy `www/smartcamper-level-card.js` to Home Assistant `/config/www/`, register `/local/smartcamper-level-card.js` as a JavaScript module resource, and configure the card with actual entity IDs.
+
+```yaml
+type: custom:smartcamper-level-card
+pitch: sensor.example_pitch
+roll: sensor.example_roll
+battery: sensor.example_battery
+session: switch.example_leveling_session
+# Optional, only after hardware direction validation:
+# fl: sensor.example_estimated_lift_fl
+# fr: sensor.example_estimated_lift_fr
+# rl: sensor.example_estimated_lift_rl
+# rr: sensor.example_estimated_lift_rr
+```
+
+Do not install in production yet. Missing values are shown as dashes. Browser and hardware testing pending.
