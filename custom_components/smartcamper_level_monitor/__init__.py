@@ -1,6 +1,7 @@
 """SmartCamper Level Monitor."""
 from pathlib import Path
 import logging
+import json
 from homeassistant.components.lovelace import DOMAIN as LOVELACE_DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -14,9 +15,14 @@ async def _register_resource(hass):
         return
     try:
         await resources.async_load()
-        if any(item.get('url', '').split('?')[0] == CARD_URL for item in resources.async_items()):
-            return
-        await resources.async_create_item({'url': CARD_URL + '?v=0.1.0-alpha.3', 'res_type': 'module'})
+        version = await hass.async_add_executor_job(lambda: json.loads((Path(__file__).parent / "manifest.json").read_text())["version"])
+        url = CARD_URL + "?v=" + version
+        for item in resources.async_items():
+            if item.get("url", "").split("?")[0] == CARD_URL:
+                if item["url"] != url and item.get("id") and hasattr(resources, "async_update_item"):
+                    await resources.async_update_item(item["id"], {"url": url, "res_type": "module"})
+                return
+        await resources.async_create_item({"url": url, "res_type": "module"})
     except Exception:
         _LOGGER.warning('Automatic card resource registration unavailable; register %s manually', CARD_URL, exc_info=True)
 
