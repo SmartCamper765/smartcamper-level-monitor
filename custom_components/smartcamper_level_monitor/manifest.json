@@ -1,0 +1,22 @@
+{
+  "domain": "smartcamper_level_monitor",
+  "name": "SmartCamper Level Monitor",
+  "version": "0.1.0",
+  "documentation": "https://github.com/SmartCamper765/smartcamper-level-monitor",
+  "issue_tracker": "https://github.com/SmartCamper765/smartcamper-level-monitor/issues",
+  "codeowners": [
+    "@SmartCamper765"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "iot_class": "local_polling",
+  "bluetooth": [
+    {
+      "local_name": "RVLevel*",
+      "service_uuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+      "connectable": true
+    }
+  ]
+}
