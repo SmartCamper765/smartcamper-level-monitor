@@ -1,0 +1,45 @@
+class SmartCamperLevelCard extends HTMLElement {
+  setConfig(config) {
+    if (!config.pitch || !config.roll || !config.session) throw new Error("pitch, roll and session entities required");
+    this.config = config;
+    if (!this.shadowRoot) this.attachShadow({mode:"open"});
+  }
+  set hass(hass) {
+    this._hass = hass;
+    if (!this.config) return;
+    const c = this.config;
+    const state = id => hass.states[id]?.state;
+    const number = id => { const s = state(id); return s == null || s === "" ? NaN : Number(s); };
+    const pitch = number(c.pitch), roll = number(c.roll), battery = number(c.battery);
+    const active = state(c.session) === "on";
+    const valid = active && Number.isFinite(pitch) && Number.isFinite(roll);
+    const fmt = (n, digits=1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
+    const lift = key => valid ? fmt(number(c[key])) : "—";
+    const x = valid ? Math.max(-35,Math.min(35,-roll*8)) : 0;
+    const y = valid ? Math.max(-35,Math.min(35,pitch*8)) : 0;
+    this.shadowRoot.innerHTML = `
+      <style>
+      ha-card{background:#17191d;color:#eee;padding:16px;border:1px solid #55442b;border-radius:16px;font-family:inherit}
+      h2{font-size:18px;margin:0;color:#e5b35d} .status{font-size:13px;color:#ccc;margin:8px 0}
+      svg{width:100%;max-height:340px;display:block} .values{display:flex;justify-content:space-around;gap:8px;text-align:center}
+      strong{color:#e5b35d;font-size:20px} button{width:100%;padding:12px;margin-top:16px;background:#d99b42;color:#17191d;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+      button:disabled{opacity:.5;cursor:default} small{display:block;color:#bbb;margin-top:8px}
+      </style>
+      <ha-card><h2>SmartCamper Level Monitor</h2>
+      <div class="status">${valid?"Live-Messung":active?"Keine Verbindung / warte auf Messwerte":"Messbetrieb ausgeschaltet"}</div>
+      <svg viewBox="0 0 320 300" role="img" aria-label="Wohnmobil Draufsicht">
+      <rect x="108" y="12" width="104" height="276" rx="20" fill="#30343b" stroke="#ad8a50"/>
+      <path d="M120 54 L130 26 H190 L200 54 Z" fill="#587180"/>
+      ${[[98,60],[205,60],[98,220],[205,220]].map(([a,b])=>`<rect x="${a}" y="${b}" width="17" height="34" rx="4" fill="#777"/>`).join("")}
+      <circle cx="160" cy="150" r="42" fill="none" stroke="#888"/><circle cx="160" cy="150" r="15" fill="none" stroke="#888"/>
+      <path d="M118 150 H202 M160 108 V192" stroke="#888"/>
+      ${valid?`<circle cx="${160+x}" cy="${150+y}" r="8" fill="#e5b35d"/>`:""}
+      ${[["fl",48,75,"VL"],["fr",272,75,"VR"],["rl",48,235,"HL"],["rr",272,235,"HR"]].map(([key,a,b,label])=>`<text x="${a}" y="${b-15}" text-anchor="middle" fill="#ccc" font-size="12">${label}</text><text x="${a}" y="${b+7}" text-anchor="middle" fill="#e5b35d" font-size="18">${lift(key)} cm</text>`).join("")}
+      </svg><div class="values"><div>Längs<br><strong>${valid?fmt(pitch,2)+"°":"—"}</strong></div><div>Quer<br><strong>${valid?fmt(roll,2)+"°":"—"}</strong></div><div>Batterie<br><strong>${valid?fmt(battery,0)+" %":"—"}</strong></div></div>
+      <button ${["on","off"].includes(state(c.session))?"":"disabled"}>${active?"Messung beenden":"Messung starten"}</button>
+      <small>Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
+    this.shadowRoot.querySelector("button").onclick = () => hass.callService("switch",active?"turn_off":"turn_on",{entity_id:c.session});
+  }
+  getCardSize(){return 6;}
+}
+if (!customElements.get("smartcamper-level-card")) customElements.define("smartcamper-level-card",SmartCamperLevelCard);
