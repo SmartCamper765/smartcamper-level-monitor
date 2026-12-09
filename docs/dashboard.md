@@ -1,6 +1,6 @@
  # Dashboard development preview
 
-The card is not automatically installed by HACS. For a future test installation, copy `www/smartcamper-level-card.js` to Home Assistant `/config/www/`, register `/local/smartcamper-level-card.js` as a JavaScript module resource, and configure the card with actual entity IDs.
+The integration bundles and serves the card at `/smartcamper_level_monitor/card.js`. After setting up the integration, manually register that URL as a JavaScript module resource in Lovelace and configure actual entity IDs. Automatic resource registration is not implemented.
 
 ```yaml
 type: custom:smartcamper-level-card
@@ -8,6 +8,7 @@ pitch: sensor.example_pitch
 roll: sensor.example_roll
 battery: sensor.example_battery
 session: switch.example_leveling_session
+zero: button.example_calibrate_zero
 # Optional, only after hardware direction validation:
 # fl: sensor.example_estimated_lift_fl
 # fr: sensor.example_estimated_lift_fr
