@@ -26,3 +26,9 @@ class LevelingTests(unittest.TestCase):
         for args in [(45,0,400,200),(0,0,0,200),(float("nan"),0,400,200)]:
             with self.assertRaises(ValueError):
                 wheel_lifts(*args)
+
+    def test_unequal_track(self):
+        lifts = wheel_lifts(0, 1, 400, 200, 160)
+        self.assertAlmostEqual(lifts["FL"], 3.491, places=2)
+        self.assertAlmostEqual(lifts["RR"], 0.349, places=2)
+        self.assertAlmostEqual(lifts["RL"], 3.142, places=2)
