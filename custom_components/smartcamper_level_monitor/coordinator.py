@@ -1,6 +1,7 @@
 """On-demand read-only BLE session."""
 import asyncio
 import logging
+from datetime import datetime, timezone, timedelta
 from bleak import BleakClient
 from bleak_retry_connector import establish_connection
 from homeassistant.components import bluetooth
@@ -21,6 +22,8 @@ class LevelCoordinator:
         self.reading = None
         self.task = None
         self.stopping = False
+        self.last_measurement = None
+        self.session_end = None
 
     @property
     def active(self):
@@ -31,6 +34,7 @@ class LevelCoordinator:
 
     def start(self):
         if not self.active and not self.stopping:
+            self.session_end = datetime.now(timezone.utc) + timedelta(seconds=self.SESSION_SECONDS)
             self.task = self.hass.async_create_background_task(self.run(), self.signal)
             self.publish()
 
@@ -60,6 +64,8 @@ class LevelCoordinator:
                             while client.is_connected:
                                 async with asyncio.timeout(4):
                                     self.reading = parse_live(bytes(await client.read_gatt_char(LIVE_UUID)))
+                                if self.reading is not None:
+                                    self.last_measurement = datetime.now(timezone.utc)
                                 self.publish()
                                 await asyncio.sleep(self.POLL_SECONDS)
                         finally:
@@ -77,4 +83,5 @@ class LevelCoordinator:
         finally:
             self.reading = None
             self.task = None
+            self.session_end = None
             self.publish()
