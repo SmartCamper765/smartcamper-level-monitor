@@ -1,19 +1,21 @@
-# Beta release gates
+# Release candidate and stable gates
 
-Evidence: commit `42081b0faf9b47735f16c467cd80dafedb764de7`, all four workflows passed.
+## Verified on Alpha 2 / Alpha 3
+- [x] Live BLE readings on Berger RVS01 through Home Assistant Bluetooth proxy.
+- [x] Battery, pitch, roll and four wheel lift estimates displayed in Lovelace.
+- [x] Measured geometry configured: 400 cm wheelbase, 190 cm front and rear track.
+- [x] Calibration button and calibration retention across Alpha 2 to Alpha 3 update.
+- [x] Automatic ten-minute session stop, unavailable display and manual session restart.
+- [x] HACS installation and manual dashboard resource registration.
+- [x] Automated protocol, geometry, mocked reconnect, storage, lifecycle and browser tests passed on Alpha 3.
 
-- [x] Python codec, geometry and compilation checks.
-- [x] Home Assistant entry load/unload and simulated Bluetooth configuration flow.
-- [x] Mock BLE read, disconnect, invalid data, cancellation and session timeout.
-- [x] Options and calibration across integration reload.
-- [x] Chromium rendering and unavailable-state checks with simulated entities.
-- [x] HACS validation.
-- [x] Verify calibration options serialized by Home Assistant storage on shutdown (mock storage).
-- [x] Verify config entry storage restoration from disk in two independent HA container processes.
-- [ ] Verify actual HAOS restart with integration and hardware connected.
-- [ ] Verify physical RVS01 pitch and roll direction, battery and proxy connection.
-- [ ] Verify measured axle geometry; keep lift entities disabled until validated.
-- [ ] Verify dashboard resource in actual Lovelace and installation via HACS.
-- [ ] Publish prerelease only after review.
+## Release candidate
+- [x] Native brand PNG files bundled in integration.
+- [ ] All four CI workflows pass on the exact candidate commit.
+- [ ] Verify native logo and automatic resource version update in actual Home Assistant.
+- [ ] Verify unexpected BLE loss and automatic reconnection during an active session.
+- [ ] Independently verify physical pitch and roll directions and lift estimates on a stationary vehicle.
+- [ ] Verify actual HAOS restart and retained calibration.
+- [ ] Review remaining limitations before stable publication.
 
-No production installation is authorized by this checklist.
+Wheel lift estimates are informational, not a safety clearance for driving onto ramps. Only Berger RVS01 has been field tested. See hardware-test-de.md and first-hardware-result.md.
