@@ -30,6 +30,7 @@ class SmartCamperLevelCard extends HTMLElement {
     const valid = active && Number.isFinite(pitch) && Number.isFinite(roll);
     const fmt = (n, digits=1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
     const lift = key => valid ? fmt(number(c[key])) : "—";
+    const wheelColor = key => { const n = number(c[key]); return !valid || !Number.isFinite(n) || n < 0 ? "#777" : n <= 0.1 ? "#55c78a" : "#e5b35d"; };
     const tilt = Math.max(Math.abs(pitch),Math.abs(roll));
     const bubbleColor = tilt <= 0.3 ? "#55c78a" : tilt <= 1 ? "#e5b35d" : "#ef7777";
     const x = valid ? Math.max(-35,Math.min(35,-roll*8)) : 0;
@@ -47,11 +48,11 @@ class SmartCamperLevelCard extends HTMLElement {
       <svg viewBox="0 0 320 300" role="img" aria-label="Wohnmobil Draufsicht">
       <rect x="108" y="12" width="104" height="276" rx="20" fill="#30343b" stroke="#ad8a50"/>
       <path d="M120 54 L130 26 H190 L200 54 Z" fill="#587180"/>
-      ${[[98,60],[205,60],[98,220],[205,220]].map(([a,b])=>`<rect x="${a}" y="${b}" width="17" height="34" rx="4" fill="#777"/>`).join("")}
+      ${[["fl",98,60],["fr",205,60],["rl",98,220],["rr",205,220]].map(([key,a,b])=>`<rect x="${a}" y="${b}" width="17" height="34" rx="4" fill="${wheelColor(key)}"/>`).join("")}
       <circle cx="160" cy="150" r="42" fill="none" stroke="#888"/><circle cx="160" cy="150" r="15" fill="none" stroke="#888"/>
       <path d="M118 150 H202 M160 108 V192" stroke="#888"/>
       ${valid?`<circle cx="${160+x}" cy="${150+y}" r="8" fill="${bubbleColor}"/>`:""}
-      ${[["fl",48,75,"VL"],["fr",272,75,"VR"],["rl",48,235,"HL"],["rr",272,235,"HR"]].map(([key,a,b,label])=>`<text x="${a}" y="${b-15}" text-anchor="middle" fill="#ccc" font-size="12">${label}</text><text x="${a}" y="${b+7}" text-anchor="middle" fill="#e5b35d" font-size="18">${lift(key)} cm</text>`).join("")}
+      ${[["fl",48,75,"VL"],["fr",272,75,"VR"],["rl",48,235,"HL"],["rr",272,235,"HR"]].map(([key,a,b,label])=>`<text x="${a}" y="${b-15}" text-anchor="middle" fill="#ccc" font-size="12">${label}</text><text x="${a}" y="${b+7}" text-anchor="middle" fill="${wheelColor(key)}" font-size="18">${lift(key)} cm</text>`).join("")}
       </svg><div class="values"><div>Längs<br><strong>${valid?fmt(pitch,2)+"°":"—"}</strong></div><div>Quer<br><strong>${valid?fmt(roll,2)+"°":"—"}</strong></div><div>Batterie<br><strong>${valid?fmt(battery,0)+" %":"—"}</strong></div></div>
       <button ${["on","off"].includes(state(c.session))?"":"disabled"}>${active?"Messung beenden":"Messung starten"}</button>
        ${c.zero ? `<button id="zero" ${valid && state(c.zero) !== "unavailable" && state(c.zero) != null ? "" : "disabled"}>Nullstellung kalibrieren</button>` : ""}<small>Farben dienen nur der Neigungsorientierung. Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
