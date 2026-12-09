@@ -2,10 +2,11 @@
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.device_registry import DeviceInfo
+from .leveling import wheel_lifts
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([LevelSensor(entry.runtime_data, key, name, unit) for key, name, unit in (
-        ("pitch", "Pitch", "°"), ("roll", "Roll", "°"), ("battery", "Battery", "%"))])
+        ("pitch", "Pitch", "°"), ("roll", "Roll", "°"), ("battery", "Battery", "%"))] + [WheelSensor(entry.runtime_data, wheel, entry.data) for wheel in ("FL", "FR", "RL", "RR")])
 
 class LevelSensor(SensorEntity):
     _attr_has_entity_name = True
@@ -33,3 +34,27 @@ class LevelSensor(SensorEntity):
     def native_value(self):
         reading = self.coordinator.reading
         return getattr(reading, self.key) if reading else None
+
+
+class WheelSensor(LevelSensor):
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator, wheel, geometry):
+        super().__init__(coordinator, wheel, f"Estimated lift {wheel}", "cm")
+        self.geometry = geometry
+
+    @property
+    def native_value(self):
+        reading = self.coordinator.reading
+        if reading is None:
+            return None
+        try:
+            return round(wheel_lifts(reading.pitch, reading.roll,
+                self.geometry["wheelbase_cm"], self.geometry["front_track_cm"],
+                self.geometry["rear_track_cm"])[self.key], 1)
+        except (ValueError, KeyError):
+            return None
+
+    @property
+    def available(self):
+        return self.native_value is not None
