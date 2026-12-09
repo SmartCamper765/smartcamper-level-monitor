@@ -37,3 +37,15 @@ async def test_calibration_reload(hass):
             assert await hass.config_entries.async_reload(entry.entry_id)
             await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+async def test_calibration_storage(hass, hass_storage):
+    entry = MockConfigEntry(domain="smartcamper_level_monitor", title="Storage test", unique_id="AA:BB:CC:DD:EE:FF", data={"address":"AA:BB:CC:DD:EE:FF","wheelbase_cm":400,"front_track_cm":200,"rear_track_cm":190})
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, options={"pitch_offset":1.25,"roll_offset":-0.5})
+    await hass.async_block_till_done()
+    await hass.async_stop()
+    stored = hass_storage["core.config_entries"]["data"]["entries"]
+    saved = next(item for item in stored if item["entry_id"] == entry.entry_id)
+    assert saved["options"]["pitch_offset"] == 1.25
+    assert saved["options"]["roll_offset"] == -0.5
+    assert saved["data"]["wheelbase_cm"] == 400
