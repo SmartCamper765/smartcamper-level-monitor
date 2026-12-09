@@ -9,10 +9,17 @@
           "front_track_cm": "Spurweite vorne (cm)",
           "rear_track_cm": "Spurweite hinten (cm)"
         }
+      },
+      "user": {
+        "title": "Bluetooth-Sensor auswählen",
+        "data": {
+          "address": "Sensor"
+        }
       }
     },
     "abort": {
-      "already_configured": "Gerät bereits eingerichtet."
+      "already_configured": "Gerät bereits eingerichtet.",
+      "no_devices_found": "Kein verfügbarer RVLevel-Sensor gefunden. Sensor einschalten und Hersteller-App schließen."
     }
   },
   "options": {
