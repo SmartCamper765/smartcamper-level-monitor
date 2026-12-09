@@ -1,4 +1,4 @@
-name: Publish hardware preview alpha
+name: Publish stable release candidate
 on:
   workflow_dispatch:
 permissions:
@@ -14,9 +14,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(jq -r .version custom_components/smartcamper_level_monitor/manifest.json)" = "0.1.0-alpha.3"
+          test "$(jq -r .version custom_components/smartcamper_level_monitor/manifest.json)" = "1.0.0-rc.1"
           for workflow in tests.yml home-assistant.yml hacs.yml browser.yml; do
             result=$(gh run list --workflow "$workflow" --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
             test "$result" = success || { echo "$workflow has not passed"; exit 1; }
           done
-          gh release create v0.1.0-alpha.3 --target "$GITHUB_SHA" --prerelease --title "v0.1.0-alpha.3 – Hardware preview" --notes "Developer preview. Automated checks passed; Alpha 2 live measurements and dashboard verified on Berger RVS01; alpha 3 remains a developer preview. Physical orientation and leveling safety are not validated. See docs/hardware-test-de.md."
+          gh release create v1.0.0-rc.1 --target "$GITHUB_SHA" --prerelease --title "v1.0.0-rc.1 – Release candidate" --notes "Developer preview. Automated checks passed; Alpha 2 live measurements and dashboard verified on Berger RVS01; release candidate requires final field verification. Physical orientation and leveling safety are not validated. See docs/hardware-test-de.md."
