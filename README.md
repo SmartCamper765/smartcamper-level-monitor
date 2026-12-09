@@ -2,17 +2,27 @@
 
 Bluetooth motorhome leveling integration for Home Assistant.
 
-**Pre-alpha: not installable yet.**
+**Development preview — hardware validation pending. No production installation recommended.**
 
-Initial target: Berger SmartLevel RVS01, firmware 1.00. Discovery confirmed through ESPHome Bluetooth proxy. Advertised name pattern `RVLevel-*`, service UUID `0000fff0-0000-1000-8000-00805f9b34fb`. No measurement payload observed in advertisements.
+Target: Berger SmartLevel RVS01 (firmware 1.00). Bluetooth advertisement discovery observed through an ESPHome proxy. Live GATT protocol is based on the compatible candidate Xparkle protocol documented by [Libell](https://github.com/moggleif/libell); actual Berger live readings remain unverified.
 
-## Roadmap
+## Features
 
-- Verify GATT characteristics and protocol on hardware.
-- Review [Libell](https://github.com/moggleif/libell) protocol implementation and license before reuse.
-- Implement Bluetooth discovery and proxy-compatible connections.
-- Decode pitch, roll and battery where supported; expire stale measurements.
-- Add calibration and configurable wheelbase and track width for estimated wheel lift.
-- Add dashboard visualization, tests and HACS packaging.
+- On-demand Bluetooth measurement session with ten-minute timeout.
+- Pitch, roll and battery sensors.
+- Configurable zero calibration, wheelbase and front/rear track widths.
+- Four optional estimated wheel lift sensors, disabled by default.
+- Bundled dark dashboard card with gold accents.
+- Reconnection and unavailable-state handling.
 
-No production installation before hardware and protocol tests pass. Individual device addresses are not published.
+## Documentation
+
+- [Installation preview (Deutsch)](docs/installation-de.md)
+- [Dashboard configuration](docs/dashboard.md)
+- [Hardware acceptance (Deutsch)](docs/hardware-test-de.md)
+- [Protocol](docs/protocol.md)
+- [Beta release gates](docs/beta-checklist.md)
+
+Automated Python, Home Assistant lifecycle, HACS and Chromium checks are available under Actions. Passing CI does not establish hardware compatibility. Wheel lift values are estimates, not safety instructions.
+
+MIT licensed; upstream attribution in LICENSES.
