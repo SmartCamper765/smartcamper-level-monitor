@@ -18,3 +18,5 @@ jobs:
       - run: node --check custom_components/smartcamper_level_monitor/frontend/smartcamper-level-card.js
       - run: python -m json.tool custom_components/smartcamper_level_monitor/manifest.json > /dev/null
       - run: diff www/smartcamper-level-card.js custom_components/smartcamper_level_monitor/frontend/smartcamper-level-card.js
+      - run: npm install --no-save --no-package-lock jsdom@26.1.0
+      - run: node --test tests/frontend.test.cjs
