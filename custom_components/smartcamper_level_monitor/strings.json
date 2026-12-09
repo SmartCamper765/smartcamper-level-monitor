@@ -3,7 +3,12 @@
     "step": {
       "confirm": {
         "title": "SmartCamper Level Monitor",
-        "description": "Add the discovered RVS01 leveling sensor?"
+        "description": "Add the discovered RVS01 leveling sensor?",
+        "data": {
+          "wheelbase_cm": "Wheelbase (cm)",
+          "front_track_cm": "Front track (cm)",
+          "rear_track_cm": "Rear track (cm)"
+        }
       }
     },
     "abort": {
