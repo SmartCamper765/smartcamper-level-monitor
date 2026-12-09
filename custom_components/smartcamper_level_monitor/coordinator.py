@@ -1,0 +1,63 @@
+"""On-demand read-only BLE session."""
+import asyncio
+import logging
+from bleak import BleakClient
+from homeassistant.components import bluetooth
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from .protocol import LIVE_UUID, parse_live
+
+_LOGGER = logging.getLogger(__name__)
+
+class LevelCoordinator:
+    def __init__(self, hass, address):
+        self.hass = hass
+        self.address = address
+        self.signal = f"smartcamper_level_{address}"
+        self.reading = None
+        self.task = None
+
+    @property
+    def active(self):
+        return self.task is not None and not self.task.done()
+
+    def publish(self):
+        async_dispatcher_send(self.hass, self.signal)
+
+    def start(self):
+        if not self.active:
+            self.task = self.hass.async_create_background_task(self.run(), self.signal)
+            self.publish()
+
+    async def stop(self):
+        if self.task:
+            self.task.cancel()
+            await asyncio.gather(self.task, return_exceptions=True)
+            self.task = None
+        self.reading = None
+        self.publish()
+
+    async def run(self):
+        try:
+            async with asyncio.timeout(600):
+                while True:
+                    try:
+                        device = bluetooth.async_ble_device_from_address(self.hass, self.address, connectable=True)
+                        if device is None:
+                            raise RuntimeError("No connectable Bluetooth path")
+                        async with BleakClient(device, timeout=15) as client:
+                            while client.is_connected:
+                                async with asyncio.timeout(4):
+                                    self.reading = parse_live(bytes(await client.read_gatt_char(LIVE_UUID)))
+                                self.publish()
+                                await asyncio.sleep(1)
+                    except Exception as err:
+                        _LOGGER.debug("Level read failed: %s", type(err).__name__)
+                    self.reading = None
+                    self.publish()
+                    await asyncio.sleep(5)
+        except TimeoutError:
+            pass
+        finally:
+            self.reading = None
+            self.task = None
+            self.publish()
