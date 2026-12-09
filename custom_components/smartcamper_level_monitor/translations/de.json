@@ -36,5 +36,40 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "pitch": {
+        "name": "Längsneigung"
+      },
+      "roll": {
+        "name": "Querneigung"
+      },
+      "battery": {
+        "name": "Batterie"
+      },
+      "fl": {
+        "name": "Radhebehöhe vorne links"
+      },
+      "fr": {
+        "name": "Radhebehöhe vorne rechts"
+      },
+      "rl": {
+        "name": "Radhebehöhe hinten links"
+      },
+      "rr": {
+        "name": "Radhebehöhe hinten rechts"
+      }
+    },
+    "switch": {
+      "session": {
+        "name": "Messsitzung"
+      }
+    },
+    "button": {
+      "zero": {
+        "name": "Nullpunkt kalibrieren"
+      }
+    }
   }
 }
