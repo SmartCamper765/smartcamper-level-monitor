@@ -1,31 +1,32 @@
 # SmartCamper Level Monitor
 
-![SmartCamper Level Monitor logo](assets/logo.svg)
+![SmartCamper Level Monitor](assets/logo.svg)
 
-Bluetooth motorhome leveling integration for Home Assistant.
+Digitale Bluetooth-Wasserwaage für Wohnmobile in Home Assistant. Entwickelt und praktisch getestet mit dem Berger SmartLevel RVS01 (Firmware 1.00).
 
-**Development preview — hardware validation pending. No production installation recommended.**
+## Funktionen
 
-Target: Berger SmartLevel RVS01 (firmware 1.00). Bluetooth advertisement discovery observed through an ESPHome proxy. Live GATT protocol is based on the compatible candidate Xparkle protocol documented by [Libell](https://github.com/moggleif/libell); actual Berger live readings remain unverified.
+- Live-Messung über Bluetooth, auch über ESPHome-Bluetooth-Proxys.
+- Längs- und Querneigung sowie Batteriestand.
+- Individuelle Fahrzeugmaße und Nullpunktkalibrierung.
+- Berechnete Anhebehöhen für alle vier Räder (optionale Sensoren).
+- Eigenes Dashboard im SmartCamper-Design.
+- Messbetrieb mit automatischer Abschaltung nach zehn Minuten.
+- Automatische Wiederverbindungsversuche und Anzeige fehlender Messwerte.
+- Eigenes Integrationslogo.
 
-## Features
+## Installation und Dokumentation
 
-- On-demand Bluetooth measurement session with ten-minute timeout.
-- Pitch, roll and battery sensors.
-- Configurable zero calibration, wheelbase and front/rear track widths.
-- Four optional estimated wheel lift sensors, disabled by default.
-- Bundled dark dashboard card with gold accents.
-- Reconnection and unavailable-state handling.
+- [Installation auf Deutsch](docs/installation-de.md)
+- [Installation auf Englisch](docs/installation-en.md)
+- [Dashboard-Konfiguration](docs/dashboard.md)
+- [Praxistest und Sensorausrichtung](docs/hardware-test-de.md)
+- [Bluetooth-Protokoll](docs/protocol.md)
 
-## Documentation
+Die Anhebehöhen sind rechnerische Schätzwerte. Vor der Nutzung die Sensorausrichtung am stehenden Fahrzeug prüfen.
 
-- [Installation preview (Deutsch)](docs/installation-de.md)
-- [Installation preview (English)](docs/installation-en.md)
-- [Dashboard configuration](docs/dashboard.md)
-- [Hardware acceptance (Deutsch)](docs/hardware-test-de.md)
-- [Protocol](docs/protocol.md)
-- [Beta release gates](docs/beta-checklist.md)
+## Entwicklung
 
-Automated Python, Home Assistant lifecycle, HACS and Chromium checks are available under Actions. Passing CI does not establish hardware compatibility. Wheel lift values are estimates, not safety instructions.
+Automatisierte Python-, Home-Assistant-, HACS- und Chromium-Tests finden sich unter Actions.
 
-MIT licensed; upstream attribution in LICENSES.
+Das Bluetooth-Protokoll basiert auf Erkenntnissen des Projekts [Libell](https://github.com/moggleif/libell). MIT-Lizenz; Lizenzhinweise unter LICENSES.
