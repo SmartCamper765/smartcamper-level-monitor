@@ -8,7 +8,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class LevelSwitch(SwitchEntity):
     _attr_has_entity_name = True
-    _attr_name = "Leveling session"
+    _attr_translation_key = "session"
+    _attr_icon = "mdi:spirit-level"
     _attr_should_poll = False
 
     def __init__(self, coordinator):
