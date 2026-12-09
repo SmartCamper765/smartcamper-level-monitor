@@ -1,0 +1,30 @@
+"""Manual leveling session."""
+from homeassistant.components.switch import SwitchEntity
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.device_registry import DeviceInfo
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    async_add_entities([LevelSwitch(entry.runtime_data)])
+
+class LevelSwitch(SwitchEntity):
+    _attr_has_entity_name = True
+    _attr_name = "Leveling session"
+    _attr_should_poll = False
+
+    def __init__(self, coordinator):
+        self.coordinator = coordinator
+        self._attr_unique_id = f"{coordinator.address}_session"
+        self._attr_device_info = DeviceInfo(identifiers={("smartcamper_level_monitor", coordinator.address)}, name="SmartCamper Level Monitor", model="RVS01")
+
+    async def async_added_to_hass(self):
+        self.async_on_remove(async_dispatcher_connect(self.hass, self.coordinator.signal, self.async_write_ha_state))
+
+    @property
+    def is_on(self):
+        return self.coordinator.active
+
+    async def async_turn_on(self, **kwargs):
+        self.coordinator.start()
+
+    async def async_turn_off(self, **kwargs):
+        await self.coordinator.stop()
