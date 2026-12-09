@@ -30,14 +30,16 @@ class SmartCamperLevelCard extends HTMLElement {
     const valid = active && Number.isFinite(pitch) && Number.isFinite(roll);
     const fmt = (n, digits=1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
     const lift = key => valid ? fmt(number(c[key])) : "—";
+    const tilt = Math.max(Math.abs(pitch),Math.abs(roll));
+    const bubbleColor = tilt <= 0.3 ? "#55c78a" : tilt <= 1 ? "#e5b35d" : "#ef7777";
     const x = valid ? Math.max(-35,Math.min(35,-roll*8)) : 0;
     const y = valid ? Math.max(-35,Math.min(35,pitch*8)) : 0;
     this.shadowRoot.innerHTML = `
       <style>
       ha-card{background:#17191d;color:#eee;padding:16px;border:1px solid #55442b;border-radius:16px;font-family:inherit}
       h2{font-size:18px;margin:0;color:#e5b35d} .status{font-size:13px;color:#ccc;margin:8px 0}
-      svg{width:100%;max-height:340px;display:block} .values{display:flex;justify-content:space-around;gap:8px;text-align:center}
-      strong{color:#e5b35d;font-size:20px} button{width:100%;padding:12px;margin-top:16px;background:#d99b42;color:#17191d;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+      svg{width:100%;max-height:280px;display:block} .values{display:flex;justify-content:space-around;gap:8px;text-align:center}
+      strong{color:#e5b35d;font-size:20px} button{width:100%;padding:12px;margin-top:10px;background:#d99b42;color:#17191d;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
       button:disabled{opacity:.5;cursor:default} small{display:block;color:#bbb;margin-top:8px}
       </style>
       <ha-card><h2>SmartCamper Level Monitor</h2>
@@ -48,11 +50,11 @@ class SmartCamperLevelCard extends HTMLElement {
       ${[[98,60],[205,60],[98,220],[205,220]].map(([a,b])=>`<rect x="${a}" y="${b}" width="17" height="34" rx="4" fill="#777"/>`).join("")}
       <circle cx="160" cy="150" r="42" fill="none" stroke="#888"/><circle cx="160" cy="150" r="15" fill="none" stroke="#888"/>
       <path d="M118 150 H202 M160 108 V192" stroke="#888"/>
-      ${valid?`<circle cx="${160+x}" cy="${150+y}" r="8" fill="#e5b35d"/>`:""}
+      ${valid?`<circle cx="${160+x}" cy="${150+y}" r="8" fill="${bubbleColor}"/>`:""}
       ${[["fl",48,75,"VL"],["fr",272,75,"VR"],["rl",48,235,"HL"],["rr",272,235,"HR"]].map(([key,a,b,label])=>`<text x="${a}" y="${b-15}" text-anchor="middle" fill="#ccc" font-size="12">${label}</text><text x="${a}" y="${b+7}" text-anchor="middle" fill="#e5b35d" font-size="18">${lift(key)} cm</text>`).join("")}
       </svg><div class="values"><div>Längs<br><strong>${valid?fmt(pitch,2)+"°":"—"}</strong></div><div>Quer<br><strong>${valid?fmt(roll,2)+"°":"—"}</strong></div><div>Batterie<br><strong>${valid?fmt(battery,0)+" %":"—"}</strong></div></div>
       <button ${["on","off"].includes(state(c.session))?"":"disabled"}>${active?"Messung beenden":"Messung starten"}</button>
-       ${c.zero ? `<button id="zero" ${valid && state(c.zero) !== "unavailable" && state(c.zero) != null ? "" : "disabled"}>Nullstellung kalibrieren</button>` : ""}<small>Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
+       ${c.zero ? `<button id="zero" ${valid && state(c.zero) !== "unavailable" && state(c.zero) != null ? "" : "disabled"}>Nullstellung kalibrieren</button>` : ""}<small>Farben dienen nur der Neigungsorientierung. Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
     this.shadowRoot.querySelector("button").onclick = () => hass.callService("switch",active?"turn_off":"turn_on",{entity_id:c.session});
     const zero = this.shadowRoot.querySelector("#zero");
     if (zero) zero.onclick = () => {
