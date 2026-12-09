@@ -10,7 +10,7 @@ async def main():
     await hass.config_entries.async_initialize()
     domain = "smartcamper_level_monitor"
     if sys.argv[1] == "write":
-        entry = ConfigEntry(version=1, minor_version=1, domain=domain, title="Restart probe", data={"address":"AA:BB:CC:DD:EE:FF","wheelbase_cm":400,"front_track_cm":200,"rear_track_cm":190}, source="bluetooth", unique_id="AA:BB:CC:DD:EE:FF", options={})
+        entry = ConfigEntry(version=1, minor_version=1, domain=domain, title="Restart probe", data={"address":"AA:BB:CC:DD:EE:FF","wheelbase_cm":400,"front_track_cm":200,"rear_track_cm":190}, source="bluetooth", unique_id="AA:BB:CC:DD:EE:FF", options={}, discovery_keys={}, subentries_data=[])
         hass.config_entries._entries[entry.entry_id] = entry
         hass.config_entries.async_update_entry(entry, options={"pitch_offset":1.25,"roll_offset":-0.5})
         await hass.async_start()
