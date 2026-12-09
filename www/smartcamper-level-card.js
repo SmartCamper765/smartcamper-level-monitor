@@ -1,13 +1,28 @@
 class SmartCamperLevelCard extends HTMLElement {
   setConfig(config) {
-    if (!config.pitch || !config.roll || !config.session) throw new Error("pitch, roll and session entities required");
+    if (!config) throw new Error("Configuration required");
     this.config = config;
     if (!this.shadowRoot) this.attachShadow({mode:"open"});
   }
   set hass(hass) {
     this._hass = hass;
     if (!this.config) return;
-    const c = this.config;
+    const registry = Object.values(hass.entities || {});
+    const candidates = registry.filter(e => e.platform === "smartcamper_level_monitor" && e.device_id);
+    const devices = [...new Set(candidates.map(e => e.device_id))];
+    const explicit = candidates.find(e => e.entity_id === this.config.session || e.entity_id === this.config.pitch);
+    const device = this.config.device_id || explicit?.device_id || (devices.length === 1 ? devices[0] : null);
+    const c = {...this.config};
+    const keys = {pitch:"pitch",roll:"roll",battery:"battery",session:"session",zero:"zero",fl:"FL",fr:"FR",rl:"RL",rr:"RR"};
+    for (const [key,suffix] of Object.entries(keys)) {
+      if (c[key] && hass.states[c[key]]) continue;
+      const match = candidates.find(e => e.device_id === device && (e.unique_id?.endsWith("_"+suffix) || e.translation_key === suffix.toLowerCase()));
+      if (match) c[key] = match.entity_id;
+    }
+    if (!c.pitch || !c.roll || !c.session || !hass.states[c.session]) {
+      this.shadowRoot.innerHTML = '<ha-card style="padding:16px">SmartCamper Level Monitor: '+(devices.length > 1 ? 'Bitte Gerät auswählen (device_id).' : 'Keine passenden Entitäten gefunden. Integration und Entitäten prüfen.')+'</ha-card>';
+      return;
+    }
     const state = id => hass.states[id]?.state;
     const number = id => { const s = state(id); return s == null || s === "" ? NaN : Number(s); };
     const pitch = number(c.pitch), roll = number(c.roll), battery = number(c.battery);
@@ -45,6 +60,10 @@ class SmartCamperLevelCard extends HTMLElement {
         hass.callService("button","press",{entity_id:c.zero});
     };
   }
+  static getStubConfig(){return {type:"custom:smartcamper-level-card"};}
   getCardSize(){return 6;}
 }
 if (!customElements.get("smartcamper-level-card")) customElements.define("smartcamper-level-card",SmartCamperLevelCard);
+
+window.customCards = window.customCards || [];
+if (!window.customCards.some(c => c.type === "smartcamper-level-card")) window.customCards.push({type:"smartcamper-level-card",name:"SmartCamper Level Monitor",description:"Bluetooth-Wasserwaage für Wohnmobile"});
