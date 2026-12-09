@@ -1,0 +1,24 @@
+name: Build brand assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - assets/logo.svg
+      - .github/workflows/brand-assets.yml
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p brands/smartcamper_level_monitor
+          rsvg-convert -w 256 -h 256 assets/logo.svg > brands/smartcamper_level_monitor/icon.png
+          rsvg-convert -w 512 -h 512 assets/logo.svg > brands/smartcamper_level_monitor/icon@2x.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartcamper-level-monitor-brand
+          path: brands/
