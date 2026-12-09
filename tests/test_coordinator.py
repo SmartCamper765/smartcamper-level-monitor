@@ -77,3 +77,24 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         await self.wait_read()
         self.assertIsNone(self.coordinator.reading)
         self.client.disconnect.assert_awaited_once()
+
+    async def test_reconnect_after_read_failure(self):
+        self.coordinator.RETRY_SECONDS = .01
+        self.client.read_gatt_char.side_effect = [RuntimeError("disconnect"), bytes([1,0,100,1,0,50,90])]
+        self.coordinator.start()
+        for _ in range(100):
+            if self.coordinator.reading is not None:
+                break
+            await asyncio.sleep(.01)
+        self.assertIsNotNone(self.coordinator.reading)
+        self.assertEqual(self.coordinator.reading.battery, 90)
+        self.client.disconnect.assert_awaited_once()
+
+    async def test_session_timeout(self):
+        self.coordinator.SESSION_SECONDS = .05
+        self.coordinator.start()
+        task = self.coordinator.task
+        await asyncio.wait_for(task, 1)
+        self.assertFalse(self.coordinator.active)
+        self.assertIsNone(self.coordinator.reading)
+        self.client.disconnect.assert_awaited_once()
