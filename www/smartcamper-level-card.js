@@ -38,8 +38,10 @@ class SmartCamperLevelCard extends HTMLElement {
     };
     const valid = active && Number.isFinite(pitch) && Number.isFinite(roll);
     const fmt = (n, digits=1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
+    const limit = typeof c.max_lift_cm === "number" && Number.isFinite(c.max_lift_cm) && c.max_lift_cm > 0 ? c.max_lift_cm : 10;
+    const excessive = valid && ["fl","fr","rl","rr"].some(key => number(c[key]) > limit);
     const lift = key => valid ? fmt(number(c[key])) : "—";
-    const wheelColor = key => { const n = number(c[key]); return !valid || !Number.isFinite(n) || n < 0 ? "#777" : n <= 0.1 ? "#55c78a" : "#e5b35d"; };
+    const wheelColor = key => { const n = number(c[key]); return !valid || !Number.isFinite(n) || n < 0 ? "#777" : n <= 0.1 ? "#55c78a" : n > limit ? "#ef7777" : "#e5b35d"; };
     const tilt = Math.max(Math.abs(pitch),Math.abs(roll));
     const bubbleColor = tilt <= 0.3 ? "#55c78a" : tilt <= 1 ? "#e5b35d" : "#ef7777";
     const x = valid ? Math.max(-35,Math.min(35,-roll*8)) : 0;
@@ -56,6 +58,7 @@ class SmartCamperLevelCard extends HTMLElement {
       <div class="status">${valid?"Live-Messung":active?"Keine Verbindung / warte auf Messwerte":"Messbetrieb ausgeschaltet"}</div>
       <div class="status">Restzeit: <span id="remaining">${remaining()}</span> · Letzte Messung: ${Number.isFinite(last)?new Date(last).toLocaleTimeString("de-DE"):"—"}</div>
       <div class="status">Bluetooth-Werbung: ${rssi === null ? "—" : rssi+" dBm"}</div>
+       ${excessive ? '<div role="alert" style="color:#ef7777;margin:12px 0;font-weight:bold">Berechnete Anhebung überschreitet den Vergleichswert von '+limit+' cm. Anderen Stellplatz prüfen. Keine Freigabe zum Auffahren.</div>' : ""}
       <svg viewBox="0 0 320 300" role="img" aria-label="Wohnmobil Draufsicht">
       <rect x="108" y="12" width="104" height="276" rx="20" fill="#30343b" stroke="#ad8a50"/>
       <path d="M120 54 L130 26 H190 L200 54 Z" fill="#587180"/>
