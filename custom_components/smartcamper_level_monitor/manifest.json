@@ -1,7 +1,7 @@
 {
   "domain": "smartcamper_level_monitor",
   "name": "SmartCamper Level Monitor",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "documentation": "https://github.com/SmartCamper765/smartcamper-level-monitor",
   "issue_tracker": "https://github.com/SmartCamper765/smartcamper-level-monitor/issues",
   "codeowners": [
@@ -19,5 +19,8 @@
       "service_uuid": "0000fff0-0000-1000-8000-00805f9b34fb",
       "connectable": true
     }
+  ],
+  "after_dependencies": [
+    "lovelace"
   ]
 }
