@@ -31,3 +31,21 @@ async def test_options_flow(hass):
     assert dict(entry.options) == options
     assert entry.data["address"] == ADDRESS
     await hass.async_block_till_done()
+
+async def test_manual_flow(hass):
+    info = SimpleNamespace(address=ADDRESS, name="RVLevel-Test", service_uuids=["0000fff0-0000-1000-8000-00805f9b34fb"])
+    with patch("homeassistant.components.bluetooth.async_discovered_service_info", return_value=[info]), patch("custom_components.smartcamper_level_monitor.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source":config_entries.SOURCE_USER})
+        assert result["step_id"] == "user"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"address":ADDRESS})
+        assert result["step_id"] == "confirm"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], GEOMETRY)
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert result["data"] == {"address":ADDRESS, **GEOMETRY}
+        await hass.async_block_till_done()
+
+async def test_manual_no_devices(hass):
+    with patch("homeassistant.components.bluetooth.async_discovered_service_info", return_value=[]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source":config_entries.SOURCE_USER})
+        assert result["type"] == FlowResultType.ABORT
+        assert result["reason"] == "no_devices_found"
