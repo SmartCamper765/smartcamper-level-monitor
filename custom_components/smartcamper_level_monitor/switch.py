@@ -32,6 +32,7 @@ class LevelSwitch(SwitchEntity):
         age = max(0, time.monotonic() - info.time) if info is not None else None
         return {
             "advertisement_rssi": info.rssi if info is not None and age <= 60 else None,
+            "last_advertisement_rssi": info.rssi if info is not None else None,
             "advertisement_age_seconds": round(age) if age is not None else None,
             "connection_status": "live" if self.coordinator.reading is not None else "waiting" if self.coordinator.active else "idle",
             "last_measurement": self.coordinator.last_measurement.isoformat() if self.coordinator.last_measurement else None,
