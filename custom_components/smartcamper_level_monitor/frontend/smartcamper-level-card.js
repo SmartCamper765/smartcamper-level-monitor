@@ -27,6 +27,14 @@ class SmartCamperLevelCard extends HTMLElement {
     const number = id => { const s = state(id); return s == null || s === "" ? NaN : Number(s); };
     const pitch = number(c.pitch), roll = number(c.roll), battery = number(c.battery);
     const active = state(c.session) === "on";
+    const attrs = hass.states[c.session]?.attributes || {};
+    const end = Date.parse(attrs.session_end);
+    const last = Date.parse(attrs.last_measurement);
+    const remaining = () => {
+      if (!active || !Number.isFinite(end)) return "—";
+      const seconds = Math.max(0, Math.ceil((end-Date.now())/1000));
+      return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+    };
     const valid = active && Number.isFinite(pitch) && Number.isFinite(roll);
     const fmt = (n, digits=1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
     const lift = key => valid ? fmt(number(c[key])) : "—";
@@ -45,6 +53,7 @@ class SmartCamperLevelCard extends HTMLElement {
       </style>
       <ha-card><h2>SmartCamper Level Monitor</h2>
       <div class="status">${valid?"Live-Messung":active?"Keine Verbindung / warte auf Messwerte":"Messbetrieb ausgeschaltet"}</div>
+      <div class="status">Restzeit: <span id="remaining">${remaining()}</span> · Letzte Messung: ${Number.isFinite(last)?new Date(last).toLocaleTimeString("de-DE"):"—"}</div>
       <svg viewBox="0 0 320 300" role="img" aria-label="Wohnmobil Draufsicht">
       <rect x="108" y="12" width="104" height="276" rx="20" fill="#30343b" stroke="#ad8a50"/>
       <path d="M120 54 L130 26 H190 L200 54 Z" fill="#587180"/>
@@ -56,6 +65,12 @@ class SmartCamperLevelCard extends HTMLElement {
       </svg><div class="values"><div>Längs<br><strong>${valid?fmt(pitch,2)+"°":"—"}</strong></div><div>Quer<br><strong>${valid?fmt(roll,2)+"°":"—"}</strong></div><div>Batterie<br><strong>${valid?fmt(battery,0)+" %":"—"}</strong></div></div>
       <button ${["on","off"].includes(state(c.session))?"":"disabled"}>${active?"Messung beenden":"Messung starten"}</button>
        ${c.zero ? `<button id="zero" ${valid && state(c.zero) !== "unavailable" && state(c.zero) != null ? "" : "disabled"}>Nullstellung kalibrieren</button>` : ""}<small>Farben dienen nur der Neigungsorientierung. Anhebehöhen sind Schätzwerte. Nur nach bestätigter Sensorausrichtung verwenden.</small></ha-card>`;
+    clearInterval(this._countdown);
+    if (active && Number.isFinite(end) && this.isConnected) this._countdown = setInterval(()=>{
+      const node=this.shadowRoot.querySelector("#remaining");
+      if(node) node.textContent=remaining();
+      if(Date.now()>=end) clearInterval(this._countdown);
+    },1000);
     this.shadowRoot.querySelector("button").onclick = () => hass.callService("switch",active?"turn_off":"turn_on",{entity_id:c.session});
     const zero = this.shadowRoot.querySelector("#zero");
     if (zero) zero.onclick = () => {
@@ -63,6 +78,7 @@ class SmartCamperLevelCard extends HTMLElement {
         hass.callService("button","press",{entity_id:c.zero});
     };
   }
+  disconnectedCallback(){clearInterval(this._countdown);}
   static getConfigElement(){return document.createElement("smartcamper-level-card-editor");}
   static getStubConfig(){return {type:"custom:smartcamper-level-card"};}
   getCardSize(){return 6;}
