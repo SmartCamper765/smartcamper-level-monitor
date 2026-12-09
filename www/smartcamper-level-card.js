@@ -28,6 +28,7 @@ class SmartCamperLevelCard extends HTMLElement {
     const pitch = number(c.pitch), roll = number(c.roll), battery = number(c.battery);
     const active = state(c.session) === "on";
     const attrs = hass.states[c.session]?.attributes || {};
+    const rssi = typeof attrs.advertisement_rssi === "number" && Number.isFinite(attrs.advertisement_rssi) ? attrs.advertisement_rssi : null;
     const end = Date.parse(attrs.session_end);
     const last = Date.parse(attrs.last_measurement);
     const remaining = () => {
@@ -54,6 +55,7 @@ class SmartCamperLevelCard extends HTMLElement {
       <ha-card><h2>SmartCamper Level Monitor</h2>
       <div class="status">${valid?"Live-Messung":active?"Keine Verbindung / warte auf Messwerte":"Messbetrieb ausgeschaltet"}</div>
       <div class="status">Restzeit: <span id="remaining">${remaining()}</span> · Letzte Messung: ${Number.isFinite(last)?new Date(last).toLocaleTimeString("de-DE"):"—"}</div>
+      <div class="status">Bluetooth-Werbung: ${rssi === null ? "—" : rssi+" dBm"}</div>
       <svg viewBox="0 0 320 300" role="img" aria-label="Wohnmobil Draufsicht">
       <rect x="108" y="12" width="104" height="276" rx="20" fill="#30343b" stroke="#ad8a50"/>
       <path d="M120 54 L130 26 H190 L200 54 Z" fill="#587180"/>
