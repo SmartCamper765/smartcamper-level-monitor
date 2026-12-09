@@ -16,3 +16,12 @@ jobs:
         run: |
           docker run --rm -v "$RUNNER_TEMP/ha:/config" --entrypoint python ghcr.io/home-assistant/home-assistant:stable -m homeassistant --script check_config --config /config
           docker run --rm -v "$RUNNER_TEMP/ha:/config" --entrypoint python ghcr.io/home-assistant/home-assistant:stable -c 'import sys; sys.path.insert(0,"/config"); from custom_components.smartcamper_level_monitor import config_flow, coordinator, sensor, switch, button; print("Integration imports successful")'
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install 'pytest-homeassistant[bluetooth]==2026.11.1'
+      - run: python -m pytest -p no:respx -o asyncio_mode=auto -o asyncio_default_fixture_loop_scope=function tests_ha -v
