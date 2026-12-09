@@ -1,4 +1,5 @@
 """Discover RVS01 devices."""
+import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
 
@@ -16,5 +17,9 @@ class LevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_confirm(self, user_input=None):
         if user_input is not None:
-            return self.async_create_entry(title=self._name, data={"address": self._address})
-        return self.async_show_form(step_id="confirm")
+            return self.async_create_entry(title=self._name, data={"address": self._address, **user_input})
+        return self.async_show_form(step_id="confirm", data_schema=vol.Schema({
+            vol.Required("wheelbase_cm"): vol.All(vol.Coerce(float), vol.Range(min=100, max=1200)),
+            vol.Required("front_track_cm"): vol.All(vol.Coerce(float), vol.Range(min=50, max=350)),
+            vol.Required("rear_track_cm"): vol.All(vol.Coerce(float), vol.Range(min=50, max=350)),
+        }))
