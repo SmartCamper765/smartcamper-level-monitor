@@ -2,6 +2,7 @@
 import asyncio
 import logging
 from bleak import BleakClient
+from bleak_retry_connector import establish_connection
 from homeassistant.components import bluetooth
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from .protocol import LIVE_UUID, parse_live
@@ -44,12 +45,19 @@ class LevelCoordinator:
                         device = bluetooth.async_ble_device_from_address(self.hass, self.address, connectable=True)
                         if device is None:
                             raise RuntimeError("No connectable Bluetooth path")
-                        async with BleakClient(device, timeout=15) as client:
+                        async with asyncio.timeout(20):
+                            client = await establish_connection(BleakClient, device, device.name or self.address, max_attempts=2)
+                        try:
                             while client.is_connected:
                                 async with asyncio.timeout(4):
                                     self.reading = parse_live(bytes(await client.read_gatt_char(LIVE_UUID)))
                                 self.publish()
                                 await asyncio.sleep(1)
+                        finally:
+                            self.reading = None
+                            self.publish()
+                            async with asyncio.timeout(5):
+                                await client.disconnect()
                     except Exception as err:
                         _LOGGER.debug("Level read failed: %s", type(err).__name__)
                     self.reading = None
