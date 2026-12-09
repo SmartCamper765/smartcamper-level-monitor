@@ -1,4 +1,4 @@
-name: Publish v1.0.0 stable
+name: Version 1.0.0 veröffentlichen
 on:
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify, publish and clean up
+      - name: Prüfen, veröffentlichen und Vorabversionen löschen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -20,7 +20,7 @@ jobs:
             result=$(gh run list --workflow "$workflow" --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
             test "$result" = success || { echo "$workflow has not passed"; exit 1; }
           done
-          gh release create v1.0.0 --target "$GITHUB_SHA" --latest --title "v1.0.0 – SmartCamper Level Monitor" --notes "First stable release. Berger RVS01 live BLE measurements, wheel lift estimates, calibration, timed measurement sessions, native brand icons and dashboard. Field-tested on RVS01. Physical orientation, unexpected BLE reconnection and full HAOS restart remain to be independently verified. Wheel lift estimates are informational, not safety clearance. Use only when stationary."
+          gh release create v1.0.0 --target "$GITHUB_SHA" --latest --title "v1.0.0 – SmartCamper Level Monitor" --notes "Erste stabile Version des SmartCamper Level Monitor. Live-Messung mit Berger SmartLevel RVS01, digitale Wasserwaage, berechnete Anhebehöhen, Nullpunktkalibrierung, automatische Messabschaltung, eigenes Integrationslogo und Dashboard im SmartCamper-Design. Anhebehöhen sind Schätzwerte; Sensorausrichtung vor Verwendung prüfen."
           test "$(gh release view v1.0.0 --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease)')" = false
           for tag in v0.1.0-alpha.2 v0.1.0-alpha.3 v1.0.0-rc.1; do
             if gh release view "$tag" --json isPrerelease --jq '.isPrerelease' | grep -qx true; then
