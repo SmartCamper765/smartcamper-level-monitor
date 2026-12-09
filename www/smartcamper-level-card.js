@@ -34,10 +34,10 @@ class SmartCamperLevelCard extends HTMLElement {
     const remaining = () => {
       if (!active || !Number.isFinite(end)) return "—";
       const seconds = Math.max(0, Math.ceil((end-Date.now())/1000));
-      return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+      return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
     };
     const valid = active && Number.isFinite(pitch) && Number.isFinite(roll);
-    const fmt = (n, digits=1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
+    const fmt = (n, digits=1) => Number.isFinite(n) ? n.toLocaleString("de-DE",{minimumFractionDigits:digits,maximumFractionDigits:digits}) : "—";
     const limit = typeof c.max_lift_cm === "number" && Number.isFinite(c.max_lift_cm) && c.max_lift_cm > 0 ? c.max_lift_cm : 10;
     const excessive = valid && ["fl","fr","rl","rr"].some(key => number(c[key]) > limit);
     const lift = key => valid ? fmt(number(c[key])) : "—";
@@ -119,7 +119,20 @@ class SmartCamperLevelCardEditor extends HTMLElement {
     };
     const hint=document.createElement("p");
     hint.textContent="Die zugehörigen Entitäten werden automatisch erkannt.";
-    this.shadowRoot.replaceChildren(label,select,hint);
+    const heightLabel=document.createElement("label");
+    heightLabel.textContent="Vergleichshöhe der Auffahrkeile (cm)";
+    const height=document.createElement("input");
+    height.type="number"; height.min="1"; height.step="0.5";
+    height.value=this._config.max_lift_cm ?? 10;
+    height.style.cssText="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0";
+    height.onchange=()=>{
+      const value=height.valueAsNumber;
+      if(!Number.isFinite(value)||value<1)return;
+      const config={...this._config,max_lift_cm:value};
+      this._config=config;
+      this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+    };
+    this.shadowRoot.replaceChildren(label,select,hint,heightLabel,height);
   }
 }
 if (!customElements.get("smartcamper-level-card-editor")) customElements.define("smartcamper-level-card-editor",SmartCamperLevelCardEditor);
