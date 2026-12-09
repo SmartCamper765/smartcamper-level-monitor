@@ -17,7 +17,8 @@ class LevelSensor(SensorEntity):
         self.coordinator = coordinator
         self.key = key
         self.entry = entry
-        self._attr_name = name
+        self._attr_translation_key = key.lower()
+        self._attr_icon = {"pitch": "mdi:angle-acute", "roll": "mdi:angle-acute", "FL": "mdi:car-tire-alert", "FR": "mdi:car-tire-alert", "RL": "mdi:car-tire-alert", "RR": "mdi:car-tire-alert"}.get(key)
         self._attr_unique_id = f"{coordinator.address}_{key}"
         self._attr_native_unit_of_measurement = unit
         self._attr_device_info = DeviceInfo(identifiers={("smartcamper_level_monitor", coordinator.address)}, name="SmartCamper Level Monitor", model="RVS01")
