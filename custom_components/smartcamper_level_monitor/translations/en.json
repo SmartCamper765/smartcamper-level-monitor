@@ -36,5 +36,40 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "pitch": {
+        "name": "Pitch"
+      },
+      "roll": {
+        "name": "Roll"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "fl": {
+        "name": "Estimated lift FL"
+      },
+      "fr": {
+        "name": "Estimated lift FR"
+      },
+      "rl": {
+        "name": "Estimated lift RL"
+      },
+      "rr": {
+        "name": "Estimated lift RR"
+      }
+    },
+    "switch": {
+      "session": {
+        "name": "Leveling session"
+      }
+    },
+    "button": {
+      "zero": {
+        "name": "Calibrate zero"
+      }
+    }
   }
 }
