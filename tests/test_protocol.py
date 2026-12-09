@@ -1,5 +1,8 @@
 import unittest
-from custom_components.smartcamper_level_monitor.protocol import Reading, parse_live
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'custom_components' / 'smartcamper_level_monitor'))
+from protocol import Reading, parse_live
 
 class ProtocolTests(unittest.TestCase):
     def test_positive(self):
